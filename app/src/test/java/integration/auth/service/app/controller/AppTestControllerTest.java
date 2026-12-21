@@ -43,7 +43,7 @@ public class AppTestControllerTest extends BaseTest {
     public void testPingTest() {
       webTestClient
           .get()
-          .uri("/tests/ping")
+          .uri("/api/v1/tests/ping")
           .exchange()
           .expectStatus()
           .isOk()
@@ -66,7 +66,7 @@ public class AppTestControllerTest extends BaseTest {
 
       webTestClient
           .get()
-          .uri("/tests/reset")
+          .uri("/api/v1/tests/reset")
           .header(HttpHeaders.AUTHORIZATION, "Basic " + basicAuthCredentialsForTest)
           .exchange()
           .expectStatus()
@@ -80,7 +80,7 @@ public class AppTestControllerTest extends BaseTest {
     @Test
     @DisplayName("Reset test failure no auth")
     public void testResetCaches_Failure_NoAuth() {
-      webTestClient.get().uri("/tests/reset").exchange().expectStatus().isUnauthorized();
+      webTestClient.get().uri("/api/v1/tests/reset").exchange().expectStatus().isUnauthorized();
     }
 
     @Test
@@ -88,7 +88,7 @@ public class AppTestControllerTest extends BaseTest {
     public void testResetCaches_Failure_BadAuth() {
       webTestClient
           .get()
-          .uri("/tests/reset")
+          .uri("/api/v1/tests/reset")
           .header(HttpHeaders.AUTHORIZATION, "Basic someBase64EncodedString")
           .exchange()
           .expectStatus()
