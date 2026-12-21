@@ -15,18 +15,39 @@
 
         <appender name="FILELOG" class="RollingFileAppender">
             <file>${LOG_FILE}.log</file>
+
             <rollingPolicy class="SizeAndTimeBasedRollingPolicy">
                 <FileNamePattern>${LOG_FILE}_%d{yyyy-MM-dd}_%i.log</FileNamePattern>
-                <!-- keep 14 days' worth of history -->
                 <maxHistory>14</maxHistory>
-                <!-- Single file size limit -->
                 <maxFileSize>5MB</maxFileSize>
-                <!-- Total files size limit -->
                 <totalSizeCap>100MB</totalSizeCap>
             </rollingPolicy>
-            <encoder class="PatternLayoutEncoder">
-                <pattern>${LOG_PATTERN}</pattern>
-                <charset>utf8</charset>
+
+            <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+                <providers>
+                    <timestamp>
+                        <fieldName>timestamp</fieldName>
+                        <pattern>yyyy-MM-dd'T'HH:mm:ss.SSSZ</pattern>
+                    </timestamp>
+                    <pattern>
+                        <pattern>
+                            { "application": "auth-service" }
+                        </pattern>
+                    </pattern>
+                    <logLevel>
+                        <fieldName>level</fieldName>
+                    </logLevel>
+                    <threadName>
+                        <fieldName>thread</fieldName>
+                    </threadName>
+                    <loggerName>
+                        <fieldName>logger</fieldName>
+                    </loggerName>
+                    <message/>
+                    <mdc/>
+                    <arguments/>
+                    <stackTrace/>
+                </providers>
             </encoder>
         </appender>
 
@@ -40,19 +61,50 @@
     </springProfile>
 
     <springProfile name="production,docker,springboottest">
-        <appender name="STDOUT" class="ConsoleAppender">
-            <!--
-            replace the encoder block below with the following if using logstash encoder in build.gradle
-            <encoder class="net.logstash.logback.encoder.LogstashEncoder"/>
-            -->
-            <encoder class="PatternLayoutEncoder">
-                <pattern>${LOG_PATTERN}</pattern>
-                <charset>utf8</charset>
+<!--        <appender name="STDOUT" class="ConsoleAppender">-->
+<!--            <encoder class="PatternLayoutEncoder">-->
+<!--                <pattern>${LOG_PATTERN}</pattern>-->
+<!--                <charset>utf8</charset>-->
+<!--            </encoder>-->
+<!--        </appender>-->
+
+        <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+                <providers>
+                    <timestamp>
+                        <fieldName>timestamp</fieldName>
+                        <pattern>yyyy-MM-dd'T'HH:mm:ss.SSSZ</pattern>
+                    </timestamp>
+                    <pattern>
+                        <pattern>
+                            { "application": "petssvc" }
+                        </pattern>
+                    </pattern>
+                    <logLevel>
+                        <fieldName>level</fieldName>
+                    </logLevel>
+                    <threadName>
+                        <fieldName>thread</fieldName>
+                    </threadName>
+                    <loggerName>
+                        <fieldName>logger</fieldName>
+                    </loggerName>
+                    <message/>
+                    <mdc/>
+                    <arguments/>
+                    <stackTrace/>
+                </providers>
             </encoder>
         </appender>
 
+        <logger name="io.github.bibekaryal86" level="DEBUG" additivity="false">
+<!--            <appender-ref ref="STDOUT"/>-->
+            <appender-ref ref="JSON"/>
+        </logger>
+
         <root level="INFO">
-            <appender-ref ref="STDOUT"/>
+<!--            <appender-ref ref="STDOUT"/> -->
+            <appender-ref ref="JSON"/>
         </root>
     </springProfile>
 
