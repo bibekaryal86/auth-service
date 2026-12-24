@@ -54,7 +54,7 @@ spring:
 
 server:
   servlet:
-    context-path: /authsvc
+    context-path: /
 
 management:
   endpoints:

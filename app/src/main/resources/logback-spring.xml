@@ -8,7 +8,7 @@
     <import class="ch.qos.logback.core.ConsoleAppender"/>
 
     <property name="LOG_PATTERN"
-              value="[%d{yyyy-MM-dd'T'HH:mm:ss.SSSZ, America/Denver}] [auth-service] [${PID:-},%thread] [%level] [%c{1}] --- %msg%n"/>
+              value="[%d{yyyy-MM-dd'T'HH:mm:ss.SSSZ, America/Denver}] [auth-service] [${PID:-},%thread] [%level] [%c{1}] --- [%X{requestId}] %msg%n"/>
 
     <springProfile name="sandbox">
         <property name="LOG_FILE" value="${user.home}/zzz_dev/projects/logs/auth-service/auth-service"/>
@@ -22,33 +22,6 @@
                 <maxFileSize>5MB</maxFileSize>
                 <totalSizeCap>100MB</totalSizeCap>
             </rollingPolicy>
-
-            <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
-                <providers>
-                    <timestamp>
-                        <fieldName>timestamp</fieldName>
-                        <pattern>yyyy-MM-dd'T'HH:mm:ss.SSSZ</pattern>
-                    </timestamp>
-                    <pattern>
-                        <pattern>
-                            { "application": "auth-service" }
-                        </pattern>
-                    </pattern>
-                    <logLevel>
-                        <fieldName>level</fieldName>
-                    </logLevel>
-                    <threadName>
-                        <fieldName>thread</fieldName>
-                    </threadName>
-                    <loggerName>
-                        <fieldName>logger</fieldName>
-                    </loggerName>
-                    <message/>
-                    <mdc/>
-                    <arguments/>
-                    <stackTrace/>
-                </providers>
-            </encoder>
         </appender>
 
         <logger name="org.hibernate.SQL" level="DEBUG" additivity="false">
@@ -61,50 +34,19 @@
     </springProfile>
 
     <springProfile name="production,docker,springboottest">
-<!--        <appender name="STDOUT" class="ConsoleAppender">-->
-<!--            <encoder class="PatternLayoutEncoder">-->
-<!--                <pattern>${LOG_PATTERN}</pattern>-->
-<!--                <charset>utf8</charset>-->
-<!--            </encoder>-->
-<!--        </appender>-->
-
-        <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
-            <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
-                <providers>
-                    <timestamp>
-                        <fieldName>timestamp</fieldName>
-                        <pattern>yyyy-MM-dd'T'HH:mm:ss.SSSZ</pattern>
-                    </timestamp>
-                    <pattern>
-                        <pattern>
-                            { "application": "petssvc" }
-                        </pattern>
-                    </pattern>
-                    <logLevel>
-                        <fieldName>level</fieldName>
-                    </logLevel>
-                    <threadName>
-                        <fieldName>thread</fieldName>
-                    </threadName>
-                    <loggerName>
-                        <fieldName>logger</fieldName>
-                    </loggerName>
-                    <message/>
-                    <mdc/>
-                    <arguments/>
-                    <stackTrace/>
-                </providers>
+        <appender name="STDOUT" class="ConsoleAppender">
+            <encoder class="PatternLayoutEncoder">
+                <pattern>${LOG_PATTERN}</pattern>
+                <charset>utf8</charset>
             </encoder>
         </appender>
 
         <logger name="io.github.bibekaryal86" level="DEBUG" additivity="false">
-<!--            <appender-ref ref="STDOUT"/>-->
-            <appender-ref ref="JSON"/>
+            <appender-ref ref="STDOUT"/>
         </logger>
 
         <root level="INFO">
-<!--            <appender-ref ref="STDOUT"/> -->
-            <appender-ref ref="JSON"/>
+            <appender-ref ref="STDOUT"/>
         </root>
     </springProfile>
 
