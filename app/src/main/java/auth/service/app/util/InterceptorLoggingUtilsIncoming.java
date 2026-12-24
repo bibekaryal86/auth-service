@@ -1,10 +1,7 @@
 package auth.service.app.util;
 
-import static net.logstash.logback.argument.StructuredArguments.keyValue;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.Map;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -13,18 +10,17 @@ import org.springframework.web.servlet.HandlerInterceptor;
 @Slf4j
 public class InterceptorLoggingUtilsIncoming implements HandlerInterceptor {
 
-  private Map<String, Object> getHeapMetrics() {
-    Runtime runtime = Runtime.getRuntime();
+  private String getMemoryUsage() {
+    final Runtime runtime = Runtime.getRuntime();
 
     final long totalMemory = runtime.totalMemory();
     final long freeMemory = runtime.freeMemory();
     final long usedMemory = totalMemory - freeMemory;
     final long maxMemory = runtime.maxMemory();
 
-    return Map.of(
-        "HeapUsed", usedMemory / (1024 * 1024),
-        "HeapTotal", totalMemory / (1024 * 1024),
-        "HeapMax", maxMemory / (1024 * 1024));
+    return String.format(
+        "HeapUsed=[%d MB], HeapTotal=[%d MB], HeapMax=[%d MB]",
+        usedMemory / (1024 * 1024), totalMemory / (1024 * 1024), maxMemory / (1024 * 1024));
   }
 
   @Override
@@ -34,12 +30,11 @@ public class InterceptorLoggingUtilsIncoming implements HandlerInterceptor {
     request.setAttribute("startTime", System.currentTimeMillis());
 
     log.info(
-        "Request IN",
-        // keyValue("requestId", requestId),
-        keyValue("method", request.getMethod()),
-        keyValue("uri", request.getRequestURI()),
-        keyValue("contentLength", request.getContentLength()),
-        keyValue("heap", getHeapMetrics()));
+        "Request IN: Method=[{}] URI=[{}] ContentLength=[{}] MemoryUsage=[{}]",
+        request.getMethod(),
+        request.getRequestURI(),
+        request.getContentLength(),
+        getMemoryUsage());
     return true;
   }
 
@@ -52,14 +47,12 @@ public class InterceptorLoggingUtilsIncoming implements HandlerInterceptor {
     final long duration = System.currentTimeMillis() - (Long) request.getAttribute("startTime");
 
     log.info(
-        "Response OUT",
-        // keyValue("requestId", requestId),
-        keyValue("method", request.getMethod()),
-        keyValue("uri", request.getRequestURI()),
-        keyValue("status", response.getStatus()),
-        keyValue("duration", duration),
-        keyValue("heap", getHeapMetrics()));
-
+        "Response OUT: Method=[{}] URI=[{}] Status=[{}] ContentLength=[{}] MemoryUsage=[{}]",
+        request.getMethod(),
+        request.getRequestURI(),
+        response.getStatus(),
+        request.getContentLength(),
+        getMemoryUsage());
     MDC.clear();
   }
 }
