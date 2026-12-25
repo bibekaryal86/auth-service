@@ -1,5 +1,3 @@
-DELETE FROM permission WHERE permission_name LIKE 'TASKSVC_%';
-
 INSERT INTO permission (permission_name, permission_desc)
 VALUES ('TASKSVC_PERMISSION_SUPERUSER', 'Superuser Permissions');
 
