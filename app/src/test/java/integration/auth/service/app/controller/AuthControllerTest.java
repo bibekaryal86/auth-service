@@ -252,7 +252,7 @@ public class AuthControllerTest extends BaseTest {
                 ProfileEvent profileEvent = (ProfileEvent) event;
                 assertEquals(TypeEnums.EventType.CREATE, profileEvent.getEventType());
                 assertTrue(
-                    Pattern.matches("^http://localhost:\\d+/authsvc$", profileEvent.getBaseUrl()));
+                    Pattern.matches("^http://localhost:\\d+$", profileEvent.getBaseUrl()));
                 return true;
               }));
 
