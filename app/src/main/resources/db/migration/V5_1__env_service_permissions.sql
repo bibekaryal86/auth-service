@@ -9,3 +9,5 @@ INSERT INTO permission (permission_name, permission_desc)
 VALUES ('ENVSVC_CONFIG_UPDATE', 'Can Update Config(s)');
 INSERT INTO permission (permission_name, permission_desc)
 VALUES ('ENVSVC_CONFIG_DELETE', 'Can Delete Config(s)');
+INSERT INTO permission (permission_name, permission_desc)
+VALUES ('ENVSVC_CONFIG_DECRYPT', 'Can Decrypt Config(s)');
